@@ -1,0 +1,9 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../includes/provider_auth.php';
+require_once __DIR__ . '/../includes/notifications.php';
+post_only(); verify_csrf();
+$amount = filter_input(INPUT_POST, 'amount', FILTER_VALIDATE_INT); $method = (string) ($_POST['method'] ?? ''); $destination = trim((string) ($_POST['destination'] ?? ''));
+if (!$amount || !in_array($method, PAYMENT_METHODS, true) || $destination === '' || mb_strlen($destination) > 180) { set_flash('error', 'Enter a valid withdrawal amount and destination.'); redirect('provider/wallet.php'); }
+try { $pdo = db(); $pdo->beginTransaction(); $query = $pdo->prepare('SELECT w.*, pp.id provider_id FROM provider_wallets w JOIN provider_profiles pp ON pp.id = w.provider_id WHERE pp.user_id = ? FOR UPDATE'); $query->execute([current_user()['id']]); $wallet = $query->fetch(); if (!$wallet || $amount > (int) $wallet['available_balance']) { $pdo->rollBack(); set_flash('error', 'The withdrawal exceeds your available balance.'); redirect('provider/wallet.php'); } $pdo->prepare('INSERT INTO withdrawals (provider_id, wallet_id, amount, method, destination) VALUES (?, ?, ?, ?, ?)')->execute([$wallet['provider_id'], $wallet['id'], $amount, $method, $destination]); $pdo->prepare('UPDATE provider_wallets SET available_balance = available_balance - ? WHERE id = ?')->execute([$amount, $wallet['id']]); $pdo->commit(); set_flash('success', 'Withdrawal request submitted for administrator review.'); } catch (Throwable $exception) { if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack(); error_log('Withdrawal request error: ' . $exception->getMessage()); set_flash('error', 'Unable to submit withdrawal request.'); }
+redirect('provider/wallet.php');

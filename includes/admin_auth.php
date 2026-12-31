@@ -1,0 +1,9 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/auth.php';
+
+if (current_user()['role'] !== 'admin') {
+    set_flash('error', 'Administrator access is required.');
+    redirect(dashboard_path_for_role(current_user()['role']));
+}

@@ -1,0 +1,43 @@
+# Database backups
+*.sql
+*.sql.gz
+*.zip
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dependencies (if applicable)
+vendor/
+node_modules/
+
+# Local database configuration
+/config/database.php
+
+# Runtime logs
+/logs/*
+!/logs/.gitkeep
+
+# Runtime sessions
+/storage/sessions/*
+
+# User-uploaded files
+/uploads/
+
+# Runtime session storage
+/storage/sessions/
